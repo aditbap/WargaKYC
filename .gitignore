@@ -10,3 +10,5 @@ ml/.venv/
 node_modules/
 sdk/web/dist/
 apps/hosted/dist/
+sdk/react-native/dist/
+crates/ekyc-core-ffi/bindings/

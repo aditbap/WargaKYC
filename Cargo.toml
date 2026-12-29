@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/ekyc-core",
+    "crates/ekyc-core-ffi",
     "crates/ekyc-wilayah",
     "crates/ekyc-security",
     "crates/ekyc-imaging",
@@ -62,12 +63,13 @@ hmac = "0.12"
 http = "1"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 insta = { version = "1.42", features = ["json", "yaml"] }
+js-sys = "0.3"
 kamadak-exif = "0.6"
 metrics = "0.24"
 metrics-exporter-prometheus = "0.16"
 ndarray = "0.17"
 ort = { version = "2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "tracing", "load-dynamic", "api-20"] }
-pasetors = { version = "0.7", features = ["v4", "std"] }
+pasetors = { version = "0.9", default-features = false, features = ["v4", "std"] }
 phf = { version = "0.11", default-features = false }
 phf_codegen = "0.11"
 proptest = "1.6"
@@ -90,7 +92,9 @@ tower-http = { version = "0.6", features = ["cors", "limit", "request-id", "time
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 ulid = { version = "1.2", features = ["serde"] }
+uniffi = "0.29"
 url = "2"
 utoipa = { version = "5", features = ["axum_extras", "time"] }
 uuid = { version = "1", features = ["v4"] }
+wasm-bindgen = "0.2"
 zeroize = { version = "1.8", features = ["derive"] }

@@ -5,9 +5,8 @@ use ekyc_core::{SessionId, TenantId};
 use pasetors::claims::{Claims, ClaimsValidationRules};
 use pasetors::footer::Footer;
 use pasetors::keys::{AsymmetricKeyPair, AsymmetricPublicKey, AsymmetricSecretKey, Generate};
-use pasetors::public;
 use pasetors::token::{Public, UntrustedToken};
-use pasetors::version4::V4;
+use pasetors::version4::{PublicToken, V4};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::fs;
@@ -97,9 +96,60 @@ impl SessionTokenIssuer {
 
         let footer = footer_with_kid(&self.kid)?;
 
-        public::sign(&self.secret_key, &claims, Some(&footer), None)
-            .map_err(|e| SecurityError::Token(e.to_string()))
+        sign_v4_public(&self.secret_key, &claims, Some(&footer))
     }
+}
+
+fn sign_v4_public(
+    secret_key: &AsymmetricSecretKey<V4>,
+    claims: &Claims,
+    footer: Option<&Footer>,
+) -> Result<String, SecurityError> {
+    let payload = claims
+        .to_string()
+        .map_err(|e| SecurityError::Token(e.to_string()))?;
+    let footer_str = match footer {
+        Some(f) => Some(
+            f.to_string()
+                .map_err(|e| SecurityError::Token(e.to_string()))?,
+        ),
+        None => None,
+    };
+    PublicToken::sign(
+        secret_key,
+        &payload,
+        footer_str.as_deref().map(str::as_bytes),
+        None,
+    )
+    .map_err(|e| SecurityError::Token(e.to_string()))
+}
+
+fn verify_v4_public(
+    public_key: &AsymmetricPublicKey<V4>,
+    untrusted: &UntrustedToken<Public, V4>,
+    rules: &ClaimsValidationRules,
+    footer: Option<&Footer>,
+) -> Result<Claims, SecurityError> {
+    let footer_str = match footer {
+        Some(f) => Some(
+            f.to_string()
+                .map_err(|e| SecurityError::Token(e.to_string()))?,
+        ),
+        None => None,
+    };
+    let trusted = PublicToken::verify(
+        public_key,
+        untrusted,
+        footer_str.as_deref().map(str::as_bytes),
+        None,
+    )
+    .map_err(|e| SecurityError::Token(e.to_string()))?;
+    let claims =
+        Claims::from_string(trusted.payload()).map_err(|e| SecurityError::Token(e.to_string()))?;
+    rules
+        .validate_claims(&claims)
+        .map_err(|e| SecurityError::Token(e.to_string()))?;
+    Ok(claims)
 }
 
 fn footer_with_kid(kid: &str) -> Result<Footer, SecurityError> {
@@ -162,12 +212,7 @@ impl SessionTokenVerifier {
         let expected_footer = footer_with_kid(&footer_json.kid)?;
 
         let rules = ClaimsValidationRules::new();
-        let trusted = public::verify(public_key, &untrusted, &rules, Some(&expected_footer), None)
-            .map_err(|e| SecurityError::Token(e.to_string()))?;
-
-        let claims = trusted
-            .payload_claims()
-            .ok_or_else(|| SecurityError::Token("missing payload claims".to_owned()))?;
+        let claims = verify_v4_public(public_key, &untrusted, &rules, Some(&expected_footer))?;
 
         let sid_str = claims
             .get_claim("sid")
@@ -283,7 +328,7 @@ mod tests {
 
         let footer = footer_with_kid("k1").unwrap();
 
-        let expired_tok = public::sign(&kp.secret, &claims, Some(&footer), None).unwrap();
+        let expired_tok = sign_v4_public(&kp.secret, &claims, Some(&footer)).unwrap();
         let err = verifier.verify(&expired_tok, Some(&sid)).unwrap_err();
         assert!(matches!(err, SecurityError::Token(_)));
     }

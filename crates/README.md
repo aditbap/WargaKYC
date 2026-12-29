@@ -1,10 +1,11 @@
 # `crates/` — Shared Rust Libraries
 
-All domain logic, ML inference wrappers, security primitives, and storage repositories are modularized into 10 crates:
+All domain logic, ML inference wrappers, security primitives, and storage repositories are modularized into 11 crates:
 
 | Crate | Purpose |
 |---|---|
 | [ekyc-core/](ekyc-core/) | Domain types, typed ULID IDs, `SessionStatus` transitions, NIK parser/validator, `ReasonCode`, `Redacted<T>`, module traits |
+| [ekyc-core-ffi/](ekyc-core-ffi/) | UniFFI (Kotlin/Swift) and `wasm-bindgen` (Web/Node) bindings for NIK validation, region lookups, and local frame quality metrics |
 | [ekyc-wilayah/](ekyc-wilayah/) | Static compile-time Kepmendagri region code lookup (`phf::Map`, zero runtime I/O) |
 | [ekyc-security/](ekyc-security/) | API key generation/Argon2 hashing, HMAC request/capture/webhook signing, PASETO v4 tokens, AES-256-GCM envelope crypto, audit hash chain |
 | [ekyc-imaging/](ekyc-imaging/) | Magic-byte safe decode, resize, perspective warp, 5-landmark face align, quality metrics (blur/glare/luma), SHA-256 & pHash |
@@ -18,7 +19,7 @@ All domain logic, ML inference wrappers, security primitives, and storage reposi
 ## Dependency & Safety Rules
 
 - `ekyc-core` has **no I/O or async dependencies** so it remains WASM/FFI-compatible.
-- `unsafe` is forbidden workspace-wide except inside `ekyc-inference` (ONNX Runtime boundary).
+- `unsafe` is forbidden workspace-wide except inside `ekyc-inference` (ONNX Runtime boundary) and `ekyc-core-ffi` (proc-macro generated UniFFI/`wasm-bindgen` glue; zero hand-written `unsafe`).
 - `ekyc-document` and `ekyc-face` are synchronous and CPU-bound; async lives only in `ekyc-pipeline`, `ekyc-storage`, and `services/`.
 - All sensitive values are wrapped in `Redacted<T>` and never logged.
 
