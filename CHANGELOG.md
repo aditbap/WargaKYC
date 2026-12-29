@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Planned and in-progress workstreams following the `0.1.0` baseline:
+## [0.2.0] - 2026-12-29
+
+Open-source SDK, cross-platform FFI, server-side mobile attestation, and security release following the `0.1.0` baseline.
 
 ### Added
 - Open-source governance files (`LICENSE`, `NOTICE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`)

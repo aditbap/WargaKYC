@@ -21,7 +21,7 @@ members = [
 
 [workspace.package]
 edition = "2024"
-version = "0.1.0"
+version = "0.2.0"
 license = "Apache-2.0"
 rust-version = "1.98.0"
 
@@ -34,16 +34,16 @@ dbg_macro = "deny"
 print_stdout = "deny"
 
 [workspace.dependencies]
-ekyc-core = { version = "0.1.0", path = "crates/ekyc-core" }
-ekyc-wilayah = { version = "0.1.0", path = "crates/ekyc-wilayah" }
-ekyc-security = { version = "0.1.0", path = "crates/ekyc-security" }
-ekyc-imaging = { version = "0.1.0", path = "crates/ekyc-imaging" }
-ekyc-inference = { version = "0.1.0", path = "crates/ekyc-inference" }
-ekyc-document = { version = "0.1.0", path = "crates/ekyc-document" }
-ekyc-face = { version = "0.1.0", path = "crates/ekyc-face" }
-ekyc-decision = { version = "0.1.0", path = "crates/ekyc-decision" }
-ekyc-storage = { version = "0.1.0", path = "crates/ekyc-storage" }
-ekyc-pipeline = { version = "0.1.0", path = "crates/ekyc-pipeline" }
+ekyc-core = { version = "0.2.0", path = "crates/ekyc-core" }
+ekyc-wilayah = { version = "0.2.0", path = "crates/ekyc-wilayah" }
+ekyc-security = { version = "0.2.0", path = "crates/ekyc-security" }
+ekyc-imaging = { version = "0.2.0", path = "crates/ekyc-imaging" }
+ekyc-inference = { version = "0.2.0", path = "crates/ekyc-inference" }
+ekyc-document = { version = "0.2.0", path = "crates/ekyc-document" }
+ekyc-face = { version = "0.2.0", path = "crates/ekyc-face" }
+ekyc-decision = { version = "0.2.0", path = "crates/ekyc-decision" }
+ekyc-storage = { version = "0.2.0", path = "crates/ekyc-storage" }
+ekyc-pipeline = { version = "0.2.0", path = "crates/ekyc-pipeline" }
 
 aes-gcm = "0.10"
 anyhow = "1.0"
