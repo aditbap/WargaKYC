@@ -1,0 +1,16 @@
+name: ekyc_sdk_example
+description: Example Flutter app demonstrating ekyc_sdk verification flow.
+publish_to: none
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ekyc_sdk:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

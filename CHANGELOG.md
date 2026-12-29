@@ -18,11 +18,16 @@ Planned and in-progress workstreams following the `0.1.0` baseline:
 - Prometheus HTTP request/latency middleware (`http_requests_total`, `http_request_duration_seconds`) in `services/api` with active `ApiHighErrorRate` and `ApiHighLatencyP95` alerts
 - Evaluation harness CLI (`ekyc-cli eval run`) with `--group-field` demographic bias disparity checks (`>2.0x` blocker)
 - Passport TD3 MRZ workflow (`Workflow::PassportSelfie`, `ReasonCode::MrzInvalid`, `policies/default-passport.yaml`)
+- Cross-platform FFI/WASM crate (`crates/ekyc-core-ffi`, ADR 0010) exposing `ekyc-core` NIK validation, `ekyc-wilayah` region lookups, and local frame quality metrics via `wasm-bindgen` and UniFFI 0.29 (Kotlin/Swift), verified on all `tests/vectors/nik.json` cases across Rust, WASM, Swift, and Kotlin
+- Native Android SDK (`sdk/android/`: `:ekyc-core-jvm`, `:ekyc-sdk` with CameraX & Play Integrity, `:demo-app`), server-side Google Play Integrity verification (`ekyc-security::attestation`, `InjectionCheck`, `worker`), `just test-android` verification script, and `docs/integration/sdk-android.md`
+- Native iOS SDK (`sdk/ios/`: `EkycCore`, `EkycSDK` with AVFoundation & App Attest, `Examples/DemoApp`), server-side Apple App Attest verification (`ekyc-security::attestation`, `InjectionCheck`, `worker`), `just test-ios` verification script, and `docs/integration/sdk-ios.md`
+- Flutter (`sdk/flutter/`: `ekyc_sdk` plugin, Android/iOS bridges, example app & tests) and React Native (`sdk/react-native/`: `@ekyc/react-native-sdk`, Android/iOS native modules, example app & Node tests) wrappers, `just test-wrappers` verification script, and CI contract check
 
 ### Fixed
 - Switched ONNX Runtime session builder optimization level from `GraphOptimizationLevel::Level3` (`ORT_ENABLE_LAYOUT`, ORT 1.22+) to `GraphOptimizationLevel::All` (`ORT_ENABLE_ALL`) so Linux CI and `Dockerfile.backend` work cleanly on ONNX Runtime `1.20.1`
 - Pinned `pnpm@9.15.4` in `deploy/docker/Dockerfile.web` so Docker builds match CI lockfiles
 - Added `.cargo/audit.toml` ignoring only uncompiled optional `sqlx` driver advisories (`RUSTSEC-2023-0071`, `RUSTSEC-2026-0459`) while keeping `deny.toml` strict on the active dependency graph
+- Upgraded `pasetors` from `0.7` to `0.9` (`default-features = false`, `features = ["v4", "std"]`), moving transitive `orion` to `>= 0.18.2` (`RUSTSEC-2026-0705`, `RUSTSEC-2026-0710`) with `deny.toml` kept at `ignore = []`
 
 ## [0.1.0] - 2026-12-21
 

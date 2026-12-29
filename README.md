@@ -9,7 +9,7 @@ Electronic identity verification service for Indonesian **KTP-el** + selfie: OCR
 | **0 — Foundation** | Workspace, CI, Compose infra, DB migrations, core/security/storage, API skeleton, CLI | Complete (9/9) |
 | **1 — MVP** | ONNX Runtime, model catalog, golden parity, wilayah/NIK, imaging, face/OCR, DAG pipeline, worker, webhook, E2E | Complete (17/17) |
 | **2 — Anti-fraud** | Active liveness, multi-scale passive liveness, integrity/reuse, forgery signals, injection, 1:N dedup, review console, Policy v2 | Complete (8/9; `T2.5` Recapture CNN weights pending PyTorch + physical/licensed dataset) |
-| **3 — SDK & Hosted Flow** | Web SDK (`@ekyc/web-sdk`), hosted flow, WASM/UniFFI, Android/iOS/Flutter/RN, sandbox & integration docs | In progress (`T3.1` Web SDK, `T3.2` Hosted flow, `T3.7` Sandbox & integration docs complete; `T3.3`–`T3.6` mobile/FFI upcoming) |
+| **3 — SDK & Hosted Flow** | Web SDK (`@ekyc/web-sdk`), hosted flow, WASM/UniFFI (`ekyc-core-ffi`), Android SDK, iOS SDK, Flutter & React Native wrappers, sandbox & integration docs | Complete (7/7; live mobile APK/IPA & store attestation QA pending devices/credentials) |
 | **4 — Evaluation & Hardening** | Internal dataset, eval harness, bake-off/calibration, bias audit, pentest, load test | In progress (`T4.2` Eval harness CLI & `T4.6` k6 load scripts ready; real dataset/calibration/bias/pentest/live runs pending) |
 | **5 — Production** | Docker/Vault self-hosting, Helm/HPA, dashboards/alerts, shadow mode, canary → GA, Passport (MRZ) | In progress (Dockerfiles, Compose `app` profile, Caddyfile, Helm chart, Prometheus/Grafana alerts, Runbook, `VaultTransitKms`, prod validation & Passport TD3 MRZ complete; live staging/shadow/canary runs & commercial weights pending) |
 
@@ -25,10 +25,11 @@ ekyc/
 │   ├── api/                  HTTP API gateway, /v1/* + /internal/* routes, Swagger UI (/docs)
 │   ├── worker/               Async verification DAG executor + ONNX inference
 │   └── webhook/              Signed outbound webhook dispatcher with retries
-├── crates/                   10 reusable Rust libraries (ekyc-*)
+├── crates/                   11 reusable Rust libraries (ekyc-*)
 │   ├── ekyc-core/            Domain types, NIK validator, reason codes (no I/O, WASM-ready)
+│   ├── ekyc-core-ffi/        UniFFI (Kotlin/Swift) & wasm-bindgen (Web/Node) bindings
 │   ├── ekyc-wilayah/         Embedded Kepmendagri region code lookup table
-│   ├── ekyc-security/        HMAC signing, PASETO v4, AES-256-GCM envelope crypto, audit chain
+│   ├── ekyc-security/        HMAC signing, PASETO v4, Play Integrity/App Attest, envelope crypto, audit chain
 │   ├── ekyc-imaging/         Safe decode, resize, warp/align, quality metrics, pHash
 │   ├── ekyc-inference/       ONNX Runtime wrapper, SessionPool, manifest & license gate
 │   ├── ekyc-document/        KTP locator, PP-OCRv4 det/rec, parser, forgery/recapture checks
@@ -41,14 +42,18 @@ ekyc/
 ├── apps/                     Standalone web applications
 │   ├── hosted/               End-user hosted verification flow (verify.<domain>/s/{id})
 │   └── review-console/       Internal manual review web UI (zero build step)
-├── sdk/                      Client capture SDKs
-│   └── web/                  @ekyc/web-sdk (TypeScript) + standalone vanilla browser demo
+├── sdk/                      Client capture SDKs & mobile wrappers
+│   ├── web/                  @ekyc/web-sdk (TypeScript) + standalone vanilla browser demo
+│   ├── android/              Kotlin multi-module SDK (CameraX + Play Integrity + demo app)
+│   ├── ios/                  SwiftPM SDK (AVFoundation + App Attest + demo app)
+│   ├── flutter/              ekyc_sdk Flutter plugin + Android/iOS bridges + example app
+│   └── react-native/         @ekyc/react-native-sdk wrapper + Android/iOS bridges + example app
 ├── policies/                 Versioned YAML decision policies (default-financial@2, v1, general)
 ├── models/                   model manifest.toml + PP-OCR dict (weights in gitignored models/bin/)
 ├── migrations/               Forward-only SQLx PostgreSQL + pgvector migrations
 ├── config/                   Layered Figment configs (dev.toml + EKYC_* env overrides)
 ├── deploy/                   Dockerfiles, Compose (infra + app), Caddyfile, Helm chart, observability, self-hosting guide
-├── scripts/                  Helper scripts (demo_mvp.sh, fetch_models.sh, update_wilayah.sh)
+├── scripts/                  Helper scripts (demo_mvp.sh, fetch_models.sh, update_wilayah.sh, verify_ffi.sh, verify_*_sdk.sh, verify_mobile_wrappers.sh)
 ├── ml/                       Python scripts for golden references, synthetic data, training/export
 ├── eval/                     Evaluation reports (committed only from real runs)
 ├── tests/                    E2E suite, synthetic fixtures, golden references, shared vectors
@@ -64,7 +69,7 @@ Each major directory has its own short guide: [services/](services/README.md) ·
 |---|---|
 | **Backend engineer** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) → [services/README.md](services/README.md) → [crates/README.md](crates/README.md) |
 | **API integrator** | [docs/integration/README.md](docs/integration/README.md) · [docs/API_SPEC.md](docs/API_SPEC.md) · [docs/openapi.json](docs/openapi.json) · Swagger UI at `http://localhost:8080/docs` |
-| **Frontend / SDK engineer** | [sdk/web/README.md](sdk/web/README.md) · [apps/hosted/README.md](apps/hosted/README.md) · [docs/integration/sdk-web.md](docs/integration/sdk-web.md) |
+| **Frontend / SDK engineer** | [sdk/web/README.md](sdk/web/README.md) · [apps/hosted/README.md](apps/hosted/README.md) · [sdk-web.md](docs/integration/sdk-web.md) · [sdk-android.md](docs/integration/sdk-android.md) · [sdk-ios.md](docs/integration/sdk-ios.md) · [flutter](sdk/flutter/README.md) · [react-native](sdk/react-native/README.md) |
 | **Reviewer / Ops** | [deploy/SELF_HOSTING.md](deploy/SELF_HOSTING.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [deploy/helm/ekyc/README.md](deploy/helm/ekyc/README.md) · [deploy/observability/README.md](deploy/observability/README.md) · [apps/review-console/README.md](apps/review-console/README.md) |
 | **ML / Evaluation** | [docs/MODELS.md](docs/MODELS.md) · [eval/datasets/README.md](eval/datasets/README.md) · [ml/README.md](ml/README.md) · [tests/golden/README.md](tests/golden/README.md) |
 
@@ -115,10 +120,14 @@ cd sdk/web && pnpm install && pnpm test && pnpm build && pnpm size
 ### 6. Verification & CI commands
 
 ```bash
-just ci          # fmt-check + clippy (-D warnings) + nextest + cargo deny
-just test-int    # Integration tests (requires `just up` and `just migrate`)
-just e2e         # Full E2E suite (requires `just up` and `just migrate`)
-just openapi     # Regenerate docs/openapi.json
+just ci             # fmt-check + clippy (-D warnings) + nextest + cargo deny
+just test-int       # Integration tests (requires `just up` and `just migrate`)
+just e2e            # Full E2E suite (requires `just up` and `just migrate`)
+just test-ffi       # Cross-language Rust/WASM/Swift/Kotlin NIK vector parity
+just test-android   # Android SDK core JVM + UniFFI + mock-HTTP verification
+just test-ios       # iOS SDK EkycCore Swift + UniFFI + mock-HTTP verification
+just test-wrappers  # Flutter & React Native wrappers + bridge contract checks
+just openapi        # Regenerate docs/openapi.json
 ```
 
 See [docs/DEV_SETUP.md](docs/DEV_SETUP.md) for prerequisites, Apple Silicon notes, and troubleshooting. For deploying the full containerized stack with TLS and Vault Transit KMS, see [deploy/SELF_HOSTING.md](deploy/SELF_HOSTING.md).

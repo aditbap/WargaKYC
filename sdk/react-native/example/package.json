@@ -1,0 +1,10 @@
+{
+  "name": "ekyc-react-native-example",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "@ekyc/react-native-sdk": "file:..",
+    "react": "^18.3.1",
+    "react-native": "^0.74.5"
+  }
+}

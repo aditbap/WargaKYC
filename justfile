@@ -75,6 +75,34 @@ openapi:
 e2e:
     cargo nextest run --workspace --features e2e
 
+# Verify WASM build and NIK vector parity in Node.js
+ffi-wasm:
+    bash scripts/verify_ffi.sh wasm
+
+# Generate Swift UniFFI bindings and verify NIK vector parity
+ffi-swift:
+    bash scripts/verify_ffi.sh swift
+
+# Generate Kotlin UniFFI bindings and verify NIK vector parity
+ffi-kotlin:
+    bash scripts/verify_ffi.sh kotlin
+
+# Run Rust, WASM, Swift (if available), and Kotlin FFI parity suites
+test-ffi:
+    bash scripts/verify_ffi.sh all
+
+# Compile and verify Android SDK core JVM module with UniFFI bindings
+test-android:
+    bash scripts/verify_android_sdk.sh
+
+# Compile and verify iOS SDK EkycCore Swift module with UniFFI bindings
+test-ios:
+    bash scripts/verify_ios_sdk.sh
+
+# Build and verify Flutter & React Native wrappers and bridge contracts
+test-wrappers:
+    bash scripts/verify_mobile_wrappers.sh
+
 # Regenerate golden reference fixtures
 golden:
     python3 ml/reference/run_all.py
