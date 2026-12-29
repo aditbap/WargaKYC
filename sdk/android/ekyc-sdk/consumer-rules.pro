@@ -1,0 +1,3 @@
+-keep class uniffi.ekyc_core_ffi.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }

@@ -10,6 +10,7 @@ use ekyc_core::{
 use ekyc_decision::{Decision, FaceBand, Policy};
 use ekyc_document::{DocQualityConfig, DocQualityReport, ForgeryConfig};
 use ekyc_imaging::{DecodeLimits, DecodedImage};
+use ekyc_security::attestation::{AppAttestVerifier, PlayIntegrityVerifier};
 use ekyc_wilayah::EmbeddedWilayah;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -325,6 +326,10 @@ pub struct PipelineEngines {
     pub ocr_engine: Option<Arc<dyn OcrEngine>>,
     /// Optional ONNX document recapture CNN classifier (`doc_recapture_v1`).
     pub recapture_classifier: Option<Arc<dyn ForgerySignal>>,
+    /// Optional server-side Google Play Integrity token verifier (`T3.4`).
+    pub play_integrity_verifier: Option<Arc<dyn PlayIntegrityVerifier>>,
+    /// Optional server-side Apple App Attest token verifier (`T3.5`).
+    pub app_attest_verifier: Option<Arc<dyn AppAttestVerifier>>,
     /// Cross-session document fingerprint store for reuse detection.
     pub document_fingerprints: Option<Arc<dyn DocumentFingerprintStore>>,
     /// Cross-session face embedding store for 1:N face deduplication.
@@ -349,6 +354,8 @@ pub struct CheckContext {
     pub selfie_frames: Vec<Vec<u8>>,
     /// Ordered challenge steps generated for this session.
     pub challenge_steps: Vec<ChallengeStep>,
+    /// Active challenge nonce encoded as URL-safe base64 (used for attestation nonce binding).
+    pub challenge_nonce: Option<String>,
     /// Client-supplied metadata (timestamps, indices) for each selfie frame.
     pub selfie_frame_meta: Vec<SelfieFrameMeta>,
     /// Optional untrusted client capture telemetry (`capture_signals`).
@@ -382,6 +389,7 @@ impl CheckContext {
             document_bytes: None,
             selfie_frames: Vec::new(),
             challenge_steps: Vec::new(),
+            challenge_nonce: None,
             selfie_frame_meta: Vec::new(),
             capture_signals: None,
             capture_attested: false,
@@ -410,6 +418,13 @@ impl CheckContext {
     #[must_use]
     pub fn with_challenge_steps(mut self, steps: Vec<ChallengeStep>) -> Self {
         self.challenge_steps = steps;
+        self
+    }
+
+    /// Attach the active challenge nonce (URL-safe base64) for attestation binding.
+    #[must_use]
+    pub fn with_challenge_nonce(mut self, nonce: String) -> Self {
+        self.challenge_nonce = Some(nonce);
         self
     }
 

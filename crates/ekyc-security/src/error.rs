@@ -41,6 +41,10 @@ pub enum SecurityError {
     #[error("kms error: {0}")]
     Kms(String),
 
+    /// Platform attestation verification failed or upstream request errored.
+    #[error("attestation verification failed: {0}")]
+    Attestation(String),
+
     /// Underlying I/O error (e.g., reading or writing key files).
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),

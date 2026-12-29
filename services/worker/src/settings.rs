@@ -83,8 +83,52 @@ pub struct WorkerSettings {
     pub per_node_timeout_ms: u64,
     /// Whole-session DAG timeout in ms.
     pub session_timeout_ms: u64,
+    /// Optional Android package name for server-side Google Play Integrity verification.
+    #[serde(default)]
+    pub play_integrity_package_name: Option<String>,
+    /// Optional override URL for Google Play Integrity API (`v1:decodeIntegrityToken`).
+    #[serde(default)]
+    pub play_integrity_api_url: Option<String>,
+    /// Optional OAuth 2.0 access token for Google Play Integrity API verification.
+    #[serde(default)]
+    pub play_integrity_access_token: Option<String>,
+    /// Optional SHA-256 certificate digest allowlist for Play Integrity app checks.
+    #[serde(default)]
+    pub play_integrity_cert_sha256_digests: Vec<String>,
+    /// Maximum allowed age (in seconds) of Play Integrity tokens.
+    #[serde(default = "default_play_integrity_max_age_secs")]
+    pub play_integrity_max_age_secs: u64,
+    /// Require `MEETS_STRONG_INTEGRITY` instead of `MEETS_DEVICE_INTEGRITY`.
+    #[serde(default)]
+    pub play_integrity_require_strong_integrity: bool,
+    /// Optional Apple Developer Team ID for server-side App Attest verification.
+    #[serde(default)]
+    pub app_attest_team_id: Option<String>,
+    /// Optional iOS Bundle ID for server-side App Attest verification.
+    #[serde(default)]
+    pub app_attest_bundle_id: Option<String>,
+    /// Optional URL of the backend App Attest verification endpoint.
+    #[serde(default)]
+    pub app_attest_verifier_url: Option<String>,
+    /// Optional bearer token sent to `app_attest_verifier_url`.
+    #[serde(default)]
+    pub app_attest_bearer_token: Option<String>,
+    /// Allow Apple App Attest `"development"` environment (must be false in `prod`).
+    #[serde(default)]
+    pub app_attest_allow_development: bool,
+    /// Maximum allowed age (in seconds) of App Attest tokens.
+    #[serde(default = "default_app_attest_max_age_secs")]
+    pub app_attest_max_age_secs: u64,
     /// Tracing filter directive.
     pub log: String,
+}
+
+const fn default_play_integrity_max_age_secs() -> u64 {
+    300
+}
+
+const fn default_app_attest_max_age_secs() -> u64 {
+    300
 }
 
 impl Default for WorkerSettings {
@@ -116,6 +160,18 @@ impl Default for WorkerSettings {
             max_attempts: 3,
             per_node_timeout_ms: 10_000,
             session_timeout_ms: 60_000,
+            play_integrity_package_name: None,
+            play_integrity_api_url: None,
+            play_integrity_access_token: None,
+            play_integrity_cert_sha256_digests: Vec::new(),
+            play_integrity_max_age_secs: default_play_integrity_max_age_secs(),
+            play_integrity_require_strong_integrity: false,
+            app_attest_team_id: None,
+            app_attest_bundle_id: None,
+            app_attest_verifier_url: None,
+            app_attest_bearer_token: None,
+            app_attest_allow_development: false,
+            app_attest_max_age_secs: default_app_attest_max_age_secs(),
             log: "info,worker=debug,ekyc=debug".to_owned(),
         }
     }

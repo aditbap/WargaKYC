@@ -1,9 +1,11 @@
 //! Idempotent verification pipeline job processor.
 
 use crate::settings::WorkerSettings;
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use ekyc_core::{
     ArtifactId, ChallengeStep, CheckId, CheckOutcome, CheckResultId, CheckStatus, DeliveryId,
-    Gender, IdError, ReasonCode, SelfieFrameMeta, SessionId, SessionStatus, TenantId,
+    Gender, IdError, ReasonCode, Redacted, SelfieFrameMeta, SessionId, SessionStatus, TenantId,
 };
 use ekyc_decision::{Decision, Outcome, Policy, PolicyError};
 use ekyc_pipeline::checks::dedup::compute_nik_hash;
@@ -12,6 +14,10 @@ use ekyc_pipeline::context::{
 };
 use ekyc_pipeline::{
     CheckContext, DagConfig, DagRunner, KtpFields, PipelineConfig, PipelineEngines, PipelineError,
+};
+use ekyc_security::attestation::{
+    AppAttestConfig, DEFAULT_PLAY_INTEGRITY_API_URL, HttpAppAttestVerifier,
+    HttpPlayIntegrityVerifier, PlayIntegrityConfig,
 };
 use ekyc_storage::embeddings::{self, EmbeddingStatus, NewFaceEmbedding};
 use ekyc_storage::fingerprints::{self, NewDocumentFingerprint};
@@ -368,6 +374,94 @@ impl JobProcessor {
                 db: self.db.clone(),
             }));
         }
+        if engines.play_integrity_verifier.is_none()
+            && let (Some(pkg), Some(tok)) = (
+                self.settings
+                    .play_integrity_package_name
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+                self.settings
+                    .play_integrity_access_token
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+            )
+        {
+            let cfg = PlayIntegrityConfig {
+                package_name: pkg.to_owned(),
+                api_base_url: self
+                    .settings
+                    .play_integrity_api_url
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or(DEFAULT_PLAY_INTEGRITY_API_URL)
+                    .to_owned(),
+                access_token: Redacted::new(tok.to_owned()),
+                allowed_cert_sha256_digests: self
+                    .settings
+                    .play_integrity_cert_sha256_digests
+                    .clone(),
+                max_token_age_secs: self.settings.play_integrity_max_age_secs,
+                require_strong_integrity: self.settings.play_integrity_require_strong_integrity,
+            };
+            match HttpPlayIntegrityVerifier::new(cfg) {
+                Ok(verifier) => {
+                    engines.play_integrity_verifier = Some(Arc::new(verifier));
+                }
+                Err(err) => {
+                    return Err(WorkerError::Config(format!(
+                        "invalid play integrity verifier configuration: {err}"
+                    )));
+                }
+            }
+        }
+        if engines.app_attest_verifier.is_none()
+            && let (Some(team_id), Some(bundle_id), Some(api_url)) = (
+                self.settings
+                    .app_attest_team_id
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+                self.settings
+                    .app_attest_bundle_id
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+                self.settings
+                    .app_attest_verifier_url
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty()),
+            )
+        {
+            let bearer_token = self
+                .settings
+                .app_attest_bearer_token
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|s| Redacted::new(s.to_owned()));
+            let cfg = AppAttestConfig {
+                team_id: team_id.to_owned(),
+                bundle_id: bundle_id.to_owned(),
+                verifier_api_url: api_url.to_owned(),
+                bearer_token,
+                allow_development_environment: self.settings.app_attest_allow_development,
+                max_token_age_secs: self.settings.app_attest_max_age_secs,
+            };
+            match HttpAppAttestVerifier::new(cfg) {
+                Ok(verifier) => {
+                    engines.app_attest_verifier = Some(Arc::new(verifier));
+                }
+                Err(err) => {
+                    return Err(WorkerError::Config(format!(
+                        "invalid app attest verifier configuration: {err}"
+                    )));
+                }
+            }
+        }
 
         let challenge_steps: Vec<ChallengeStep> = session
             .challenge_steps
@@ -395,6 +489,9 @@ impl JobProcessor {
         }
         if !challenge_steps.is_empty() {
             ctx = ctx.with_challenge_steps(challenge_steps);
+        }
+        if let Some(nonce_bytes) = session.challenge_nonce.as_deref() {
+            ctx = ctx.with_challenge_nonce(URL_SAFE_NO_PAD.encode(nonce_bytes));
         }
         if !loaded.selfie_frame_meta.is_empty() {
             ctx = ctx.with_selfie_frame_meta(loaded.selfie_frame_meta);

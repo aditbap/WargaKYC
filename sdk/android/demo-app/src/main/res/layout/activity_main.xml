@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText
+            android:id="@+id/input_api_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="API Base URL (e.g. https://api.example.com)"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/input_session_id"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Session ID (ses_...)" />
+
+        <EditText
+            android:id="@+id/input_session_token"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Session Token (v4.public...)"
+            android:inputType="textPassword" />
+
+        <EditText
+            android:id="@+id/input_workflow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Workflow (ktp_selfie | ktp_only | selfie_only)"
+            android:text="ktp_selfie" />
+
+        <EditText
+            android:id="@+id/input_locale"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Locale (id-ID | en-US)"
+            android:text="id-ID" />
+
+        <EditText
+            android:id="@+id/input_play_project_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Play Integrity Cloud Project Number (optional)"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/btn_launch_ekyc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Start eKYC Verification" />
+
+        <TextView
+            android:id="@+id/txt_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
